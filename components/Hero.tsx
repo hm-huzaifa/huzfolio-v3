@@ -1,224 +1,120 @@
-'use client';
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { PROFILE, yearsLabel } from "@/content/profile";
+import { TypewriterName } from "./TypewriterName";
 
-import React, { useState, useEffect, useRef } from 'react';
-import { ArrowDown } from 'lucide-react';
-import { PERSONAL_INFO } from '@/constants';
-
-type TextState = 'name' | 'name-deleting' | 'title' | 'title-deleting';
-
-const Hero: React.FC = () => {
-  const [state, setState] = useState<TextState>('name');
-  const [nameText, setNameText] = useState('');
-  const [titleText, setTitleText] = useState('');
-  const nameIndexRef = useRef(0);
-  const titleIndexRef = useRef(0);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  const nameParts = PERSONAL_INFO.name.split(' ');
-  const nameLine1 = nameParts[0] || '';
-  const nameLine2 = nameParts[1] || '';
-  const titleLine1 = 'DIGITAL';
-  const titleLine2 = 'ARCHITECT';
-
-  useEffect(() => {
-    const clearTimer = () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-        timeoutRef.current = null;
-      }
-    };
-
-    const handleNameTyping = () => {
-      if (nameIndexRef.current < nameLine1.length) {
-        setNameText(nameLine1.slice(0, nameIndexRef.current + 1));
-        nameIndexRef.current++;
-        timeoutRef.current = setTimeout(handleNameTyping, 80);
-      } else if (nameIndexRef.current < nameLine1.length + nameLine2.length) {
-        const remaining = nameIndexRef.current - nameLine1.length;
-        setNameText(nameLine1 + '\n' + nameLine2.slice(0, remaining + 1));
-        nameIndexRef.current++;
-        timeoutRef.current = setTimeout(handleNameTyping, 80);
-      } else {
-        timeoutRef.current = setTimeout(() => {
-          setState('name-deleting');
-        }, 2000);
-      }
-    };
-
-    const handleNameDeleting = () => {
-      if (nameIndexRef.current > nameLine1.length) {
-        const remaining = nameIndexRef.current - nameLine1.length - 1;
-        setNameText(nameLine1 + '\n' + nameLine2.slice(0, remaining));
-        nameIndexRef.current--;
-        timeoutRef.current = setTimeout(handleNameDeleting, 40);
-      } else if (nameIndexRef.current > 0) {
-        setNameText(nameLine1.slice(0, nameIndexRef.current - 1));
-        nameIndexRef.current--;
-        timeoutRef.current = setTimeout(handleNameDeleting, 40);
-      } else {
-        setNameText('');
-        setState('title');
-        titleIndexRef.current = 0;
-      }
-    };
-
-    const handleTitleTyping = () => {
-      if (titleIndexRef.current < titleLine1.length) {
-        setTitleText(titleLine1.slice(0, titleIndexRef.current + 1));
-        titleIndexRef.current++;
-        timeoutRef.current = setTimeout(handleTitleTyping, 80);
-      } else if (titleIndexRef.current < titleLine1.length + titleLine2.length) {
-        const remaining = titleIndexRef.current - titleLine1.length;
-        setTitleText(titleLine1 + '\n' + titleLine2.slice(0, remaining + 1));
-        titleIndexRef.current++;
-        timeoutRef.current = setTimeout(handleTitleTyping, 80);
-      } else {
-        timeoutRef.current = setTimeout(() => {
-          setState('title-deleting');
-        }, 2000);
-      }
-    };
-
-    const handleTitleDeleting = () => {
-      if (titleIndexRef.current > titleLine1.length) {
-        const remaining = titleIndexRef.current - titleLine1.length - 1;
-        setTitleText(titleLine1 + '\n' + titleLine2.slice(0, remaining));
-        titleIndexRef.current--;
-        timeoutRef.current = setTimeout(handleTitleDeleting, 40);
-      } else if (titleIndexRef.current > 0) {
-        setTitleText(titleLine1.slice(0, titleIndexRef.current - 1));
-        titleIndexRef.current--;
-        timeoutRef.current = setTimeout(handleTitleDeleting, 40);
-      } else {
-        setTitleText('');
-        setState('name');
-        nameIndexRef.current = 0;
-      }
-    };
-
-    clearTimer();
-
-    switch (state) {
-      case 'name':
-        handleNameTyping();
-        break;
-      case 'name-deleting':
-        handleNameDeleting();
-        break;
-      case 'title':
-        handleTitleTyping();
-        break;
-      case 'title-deleting':
-        handleTitleDeleting();
-        break;
-    }
-
-    return clearTimer;
-  }, [state, nameLine1, nameLine2, titleLine1, titleLine2]);
-
-  const renderNameText = () => {
-    const lines = nameText.split('\n');
-    const line1 = lines[0] || '';
-    const line2 = lines[1] || '';
-    
-    return (
-      <>
-        <span className="block" style={{ height: '0.9em', lineHeight: '0.9', overflow: 'hidden' }}>{line1 || '\u00A0'}</span>
-        <span className="block" style={{ height: '0.9em', lineHeight: '0.9', overflow: 'hidden' }}>{line2 || '\u00A0'}</span>
-      </>
-    );
-  };
-
-  const renderTitleText = () => {
-    const lines = titleText.split('\n');
-    const line1 = lines[0] || '';
-    const line2 = lines[1] || '';
-    
-    return (
-      <>
-        <span className="block" style={{ height: '0.9em', lineHeight: '0.9', overflow: 'hidden' }}>{line1 || '\u00A0'}</span>
-        <span className="block" style={{ height: '0.9em', lineHeight: '0.9', overflow: 'hidden' }}>
-          {line2 ? (
-            <span className="text-transparent bg-clip-text bg-gradient-to-br from-neutral-500 to-neutral-800">
-              {line2}
-            </span>
-          ) : (
-            '\u00A0'
-          )}
-        </span>
-      </>
-    );
-  };
+export function Hero() {
+  const years = yearsLabel();
 
   return (
-    <section className="relative min-h-screen flex flex-col justify-center px-6 pt-20 overflow-hidden">
-      {/* Background Elements */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-accent/5 rounded-full blur-[120px] -z-10 pointer-events-none opacity-50"></div>
-      <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-white/5 rounded-full blur-[100px] -z-10 pointer-events-none"></div>
+    <section
+      aria-labelledby="hero-title"
+      className="relative isolate flex min-h-svh flex-col justify-center overflow-x-clip pt-[calc(var(--header-h)+2rem)] pb-12"
+    >
+      <div
+        aria-hidden="true"
+        className="glow -top-40 -right-32 h-[34rem] w-[34rem] bg-accent/25"
+      />
+      <div
+        aria-hidden="true"
+        className="glow -bottom-48 -left-40 h-[26rem] w-[26rem] bg-accent/10"
+      />
 
-      <div className="max-w-7xl mx-auto w-full">
-        <div className="grid md:grid-cols-12 gap-12 items-end">
-
-          <div className="md:col-span-8">
-            <h2 className="text-accent/60 font-mono text-sm md:text-base mb-4 tracking-[0.2em] uppercase">
-              Full Stack Software Engineer
-            </h2>
-            <h1 className="text-6xl md:text-8xl lg:text-[10rem] font-extrabold leading-[0.9] tracking-tighter text-text mb-8" style={{ display: 'flex', flexDirection: 'column', height: '1.8em' }}>
-              {(state === 'name' || state === 'name-deleting') && renderNameText()}
-              {(state === 'title' || state === 'title-deleting') && renderTitleText()}
+      <div className="mx-auto w-full max-w-7xl px-5 sm:px-6">
+        <div className="grid items-end gap-10 lg:grid-cols-12">
+          <div className="@container lg:col-span-8">
+            <p
+              className="intro-fade mb-5 font-mono text-xs tracking-[0.18em] text-accent-soft uppercase sm:text-sm"
+              style={{ "--i": 0 } as React.CSSProperties}
+            >
+              {PROFILE.role}
+            </p>
+            <h1
+              id="hero-title"
+              className="text-[length:min(10rem,17cqi)] leading-[0.9] font-extrabold tracking-[-0.045em] text-text"
+            >
+              <TypewriterName />
             </h1>
           </div>
 
-          <div className="md:col-span-4 flex flex-col justify-end pb-4 md:pb-8">
-            <p className="text-muted text-lg md:text-xl leading-relaxed max-w-md border-l border-accent/15 pl-6">
-              I build resilient, scalable systems that solve complex problems.
-              From messy realities to reliable systems that stay up.
+          <div
+            className="intro-fade lg:col-span-4 lg:pb-4"
+            style={{ "--i": 2 } as React.CSSProperties}
+          >
+            <p className="max-w-md border-l-2 border-accent/60 pl-5 text-lg leading-relaxed text-muted md:text-xl">
+              <span className="text-text">{PROFILE.tagline}</span>{" "}
+              {PROFILE.headline}
             </p>
           </div>
         </div>
 
-        <div className="mt-24 md:mt-32 border-t border-neutral-900 pt-8">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-            <div className="flex flex-col md:flex-row items-start md:items-center gap-6 md:gap-8">
-              <div className="group">
-                <div className="text-muted font-mono text-xs uppercase tracking-[0.2em] mb-1">Experience</div>
-                <div className="text-text font-bold text-xl md:text-2xl">
-                  <span className="text-accent/70">4+</span> Years
-                </div>
-              </div>
+        <div
+          className="intro-fade mt-10 flex flex-wrap items-center gap-3"
+          style={{ "--i": 3 } as React.CSSProperties}
+        >
+          <a
+            href={PROFILE.resumeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="resume_download"
+            data-track-label="hero"
+            className="btn btn-primary"
+          >
+            View résumé
+            <ArrowUpRight
+              aria-hidden="true"
+              size={17}
+              className="arrow-nudge"
+            />
+          </a>
+          <a href="#contact" className="btn btn-ghost">
+            Get in touch
+          </a>
+          <span className="inline-flex min-h-11 items-center gap-2.5 rounded-full px-2 text-sm text-muted">
+            <span className="relative flex size-2.5" aria-hidden="true">
+              <span className="absolute inset-0 rounded-full bg-emerald-400/40 blur-[3px]" />
+              <span className="relative size-2.5 rounded-full bg-emerald-400" />
+            </span>
+            {PROFILE.availability}
+          </span>
+        </div>
 
-              <div className="hidden md:block w-px h-12 bg-neutral-800"></div>
-              <div className="md:hidden w-full h-px bg-neutral-800"></div>
-
-              <div className="group">
-                <div className="text-muted font-mono text-xs uppercase tracking-[0.2em] mb-1">Expertise</div>
-                <div className="text-text font-bold text-xl md:text-2xl">
-                  <span className="text-accent/70">Full Stack</span>
-                  <span className="text-text/80"> • </span>
-                  <span className="text-accent/70">DevOps</span>
-                </div>
-              </div>
-
-              <div className="hidden md:block w-px h-12 bg-neutral-800"></div>
-              <div className="md:hidden w-full h-px bg-neutral-800"></div>
-
-              <div className="group">
-                <div className="text-muted font-mono text-xs uppercase tracking-[0.2em] mb-1">Location</div>
-                <div className="text-text font-bold text-xl md:text-2xl">
-                  <span className="text-accent/70">Pakistan</span>
-                </div>
-              </div>
-            </div>
-
-            <a href="#projects" className="group flex items-center gap-2 text-text hover:text-accent/80 transition-colors mt-4 md:mt-0">
-              <span className="text-xs font-bold uppercase tracking-widest">Explore Work</span>
-              <ArrowDown size={16} className="group-hover:translate-y-1 transition-transform" />
-            </a>
-          </div>
+        <div
+          className="intro-fade mt-14 flex flex-col gap-8 border-t border-line pt-8 md:mt-20 md:flex-row md:items-end md:justify-between"
+          style={{ "--i": 4 } as React.CSSProperties}
+        >
+          <dl className="grid grid-cols-2 gap-x-8 gap-y-6 sm:flex sm:flex-wrap sm:gap-x-12">
+            <Stat label="Experience" value={years} />
+            <Stat label="Stack" value={PROFILE.stack} />
+            <Stat label="Now at" value={PROFILE.currentCompany} />
+            <Stat
+              label="Based in"
+              value={`${PROFILE.location.split(",")[0]}, ${PROFILE.timezone}`}
+            />
+          </dl>
+          <a
+            href="#work"
+            className="group hidden items-center gap-2 text-sm font-semibold text-text transition-colors hover:text-accent-soft md:inline-flex"
+          >
+            Explore work
+            <ArrowDown
+              aria-hidden="true"
+              size={16}
+              className="transition-transform duration-200 group-hover:translate-y-0.5"
+            />
+          </a>
         </div>
       </div>
     </section>
   );
-};
+}
 
-export default Hero;
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="mb-1.5 font-mono text-[0.6875rem] tracking-[0.16em] text-faint uppercase">
+        {label}
+      </dt>
+      <dd className="text-lg font-bold text-accent-soft md:text-xl">{value}</dd>
+    </div>
+  );
+}

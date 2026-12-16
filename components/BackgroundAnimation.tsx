@@ -1,199 +1,177 @@
-'use client';
+"use client";
 
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from "react";
 
-const BackgroundAnimation: React.FC = () => {
+const ACCENT = "217, 78, 30";
+const MUTED = "220, 220, 220";
+const LINK_DISTANCE = 140;
+
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+  accent: boolean;
+}
+
+/** Pre-renders one soft dot so each frame draws an image instead of building gradients. */
+function makeSprite(
+  rgb: string,
+  alpha: number,
+  size: number,
+  dpr: number,
+): HTMLCanvasElement {
+  const sprite = document.createElement("canvas");
+  const px = Math.ceil(size * 2 * dpr);
+  sprite.width = px;
+  sprite.height = px;
+  const ctx = sprite.getContext("2d");
+  if (ctx) {
+    const c = px / 2;
+    const gradient = ctx.createRadialGradient(c, c, 0, c, c, c);
+    gradient.addColorStop(0, `rgba(${rgb}, ${alpha})`);
+    gradient.addColorStop(0.35, `rgba(${rgb}, ${alpha * 0.5})`);
+    gradient.addColorStop(1, `rgba(${rgb}, 0)`);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, px, px);
+  }
+  return sprite;
+}
+
+/**
+ * Ambient network of points behind the page. Calm by design: slow drift, faint links.
+ * Pauses when the tab is hidden, draws one still frame under reduced motion, and scales
+ * for high-density screens.
+ */
+export function BackgroundAnimation() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
 
-    const ctx = canvas.getContext('2d', { alpha: true });
-    if (!ctx) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let width = 0;
+    let height = 0;
+    let particles: Particle[] = [];
+    let frame = 0;
+    let last = 0;
+    let running = false;
 
-    const resizeCanvas = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+    const accentSprite = makeSprite(ACCENT, 0.5, 6, dpr);
+    const mutedSprite = makeSprite(MUTED, 0.3, 6, dpr);
+
+    const seed = () => {
+      const density = coarse ? 40000 : 24000;
+      const count = Math.min(
+        coarse ? 24 : 48,
+        Math.floor((width * height) / density),
+      );
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.18,
+        vy: (Math.random() - 0.5) * 0.18,
+        r: Math.random() * 2 + 2.5,
+        accent: Math.random() > 0.6,
+      }));
     };
 
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (particles.length === 0) seed();
+      draw();
+    };
 
-    const particles: Array<{
-      x: number;
-      y: number;
-      vx: number;
-      vy: number;
-      radius: number;
-      color: 'accent' | 'muted';
-      pulse: number;
-      pulseSpeed: number;
-      opacity: number;
-      delay: number;
-    }> = [];
-
-    const particleCount = Math.min(60, Math.floor((window.innerWidth * window.innerHeight) / 18000));
-    const entranceDuration = 1500;
-    const connectionFadeInDuration = 2000;
-
-    for (let i = 0; i < particleCount; i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        vx: (Math.random() - 0.5) * 0.25,
-        vy: (Math.random() - 0.5) * 0.25,
-        radius: Math.random() * 2 + 1.5,
-        color: Math.random() > 0.55 ? 'accent' : 'muted',
-        pulse: Math.random() * Math.PI * 2,
-        pulseSpeed: 0.01 + Math.random() * 0.02,
-        opacity: 0,
-        delay: Math.random() * 500,
-      });
-    }
-
-    let animationFrameId: number;
-    let lastTime = performance.now();
-    let startTime = performance.now();
-    let frameCount = 0;
-
-    const animate = (currentTime: number) => {
-      const deltaTime = currentTime - lastTime;
-      const elapsed = currentTime - startTime;
-      lastTime = currentTime;
-      frameCount++;
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      const connections: Array<{
-        x1: number;
-        y1: number;
-        x2: number;
-        y2: number;
-        distance: number;
-        color: 'accent' | 'muted';
-      }> = [];
-
-      const entranceComplete = elapsed > entranceDuration;
-      const connectionStartTime = entranceDuration;
-      const connectionFadeInProgress = elapsed > connectionStartTime 
-        ? Math.min(1, (elapsed - connectionStartTime) / connectionFadeInDuration)
-        : 0;
-
-      particles.forEach((particle, i) => {
-        if (!entranceComplete) {
-          const particleElapsed = elapsed - particle.delay;
-          if (particleElapsed > 0) {
-            const fadeDuration = entranceDuration - particle.delay;
-            particle.opacity = Math.min(1, particleElapsed / fadeDuration);
-          }
-        } else {
-          particle.opacity = 1;
-        }
-
-        particle.pulse += particle.pulseSpeed * (deltaTime / 16);
-        particle.x += particle.vx * (deltaTime / 16);
-        particle.y += particle.vy * (deltaTime / 16);
-
-        if (particle.x < 0 || particle.x > canvas.width) particle.vx *= -1;
-        if (particle.y < 0 || particle.y > canvas.height) particle.vy *= -1;
-
-        particle.x = Math.max(0, Math.min(canvas.width, particle.x));
-        particle.y = Math.max(0, Math.min(canvas.height, particle.y));
-
-        const pulseFactor = 1 + Math.sin(particle.pulse) * 0.3;
-        const currentRadius = particle.radius * pulseFactor;
-
-        if (particle.color === 'accent') {
-          const gradient = ctx.createRadialGradient(
-            particle.x, particle.y, 0,
-            particle.x, particle.y, currentRadius * 2
-          );
-          gradient.addColorStop(0, `rgba(217, 78, 30, ${0.4 * particle.opacity})`);
-          gradient.addColorStop(0.5, `rgba(217, 78, 30, ${0.2 * particle.opacity})`);
-          gradient.addColorStop(1, 'rgba(217, 78, 30, 0)');
-          ctx.fillStyle = gradient;
-        } else {
-          const gradient = ctx.createRadialGradient(
-            particle.x, particle.y, 0,
-            particle.x, particle.y, currentRadius * 2
-          );
-          gradient.addColorStop(0, `rgba(220, 220, 220, ${0.25 * particle.opacity})`);
-          gradient.addColorStop(0.5, `rgba(220, 220, 220, ${0.12 * particle.opacity})`);
-          gradient.addColorStop(1, 'rgba(220, 220, 220, 0)');
-          ctx.fillStyle = gradient;
-        }
-        ctx.beginPath();
-        ctx.arc(particle.x, particle.y, currentRadius * 2, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = particle.color === 'accent' 
-          ? `rgba(217, 78, 30, ${0.5 * particle.opacity})` 
-          : `rgba(220, 220, 220, ${0.3 * particle.opacity})`;
-        ctx.beginPath();
-        ctx.arc(particle.x, particle.y, currentRadius * 0.6, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (entranceComplete) {
-          particles.slice(i + 1).forEach((otherParticle) => {
-            const dx = particle.x - otherParticle.x;
-            const dy = particle.y - otherParticle.y;
-            const distance = Math.sqrt(dx * dx + dy * dy);
-
-            if (distance < 150) {
-              const connectionColor = (particle.color === 'accent' || otherParticle.color === 'accent') 
-                ? 'accent' 
-                : 'muted';
-              connections.push({
-                x1: particle.x,
-                y1: particle.y,
-                x2: otherParticle.x,
-                y2: otherParticle.y,
-                distance,
-                color: connectionColor,
-              });
-            }
-          });
-        }
-      });
-
-      if (entranceComplete) {
-        connections.forEach((connection) => {
-          const baseOpacity = (1 - connection.distance / 150) * 0.35;
-          const finalOpacity = baseOpacity * connectionFadeInProgress;
-          if (connection.color === 'accent') {
-            ctx.strokeStyle = `rgba(217, 78, 30, ${finalOpacity})`;
-            ctx.lineWidth = 1;
-          } else {
-            ctx.strokeStyle = `rgba(200, 200, 200, ${finalOpacity * 0.8})`;
-            ctx.lineWidth = 0.8;
-          }
+    const draw = () => {
+      ctx.clearRect(0, 0, width, height);
+      const maxSq = LINK_DISTANCE * LINK_DISTANCE;
+      for (let i = 0; i < particles.length; i++) {
+        const a = particles[i];
+        for (let j = i + 1; j < particles.length; j++) {
+          const b = particles[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const sq = dx * dx + dy * dy;
+          if (sq > maxSq) continue;
+          const alpha = (1 - Math.sqrt(sq) / LINK_DISTANCE) * 0.22;
+          ctx.strokeStyle = `rgba(${a.accent || b.accent ? ACCENT : MUTED}, ${alpha})`;
+          ctx.lineWidth = 0.8;
           ctx.beginPath();
-          ctx.moveTo(connection.x1, connection.y1);
-          ctx.lineTo(connection.x2, connection.y2);
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
           ctx.stroke();
-        });
+        }
       }
-
-      animationFrameId = requestAnimationFrame(animate);
+      for (const p of particles) {
+        const size = p.r * 2;
+        ctx.drawImage(
+          p.accent ? accentSprite : mutedSprite,
+          p.x - p.r,
+          p.y - p.r,
+          size,
+          size,
+        );
+      }
     };
 
-    animate(performance.now());
+    const step = (time: number) => {
+      const dt = Math.min(48, time - (last || time)) / 16;
+      last = time;
+      for (const p of particles) {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
+      }
+      draw();
+      frame = requestAnimationFrame(step);
+    };
 
+    const start = () => {
+      if (running || motion.matches || document.hidden) return;
+      running = true;
+      last = 0;
+      frame = requestAnimationFrame(step);
+    };
+    const stop = () => {
+      running = false;
+      cancelAnimationFrame(frame);
+    };
+    const sync = () => {
+      if (motion.matches || document.hidden) {
+        stop();
+        draw();
+      } else {
+        start();
+      }
+    };
+
+    resize();
+    sync();
+    window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", sync);
+    motion.addEventListener("change", sync);
     return () => {
-      window.removeEventListener('resize', resizeCanvas);
-      cancelAnimationFrame(animationFrameId);
+      stop();
+      window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", sync);
+      motion.removeEventListener("change", sync);
     };
   }, []);
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="fixed inset-0 w-full h-full pointer-events-none z-0"
-      style={{ mixBlendMode: 'normal' }}
-    />
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
+      <canvas ref={canvasRef} className="h-full w-full" />
+    </div>
   );
-};
-
-export default BackgroundAnimation;
-
+}

@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Huzfolio
 
-## Getting Started
+Portfolio of Muhammad Huzaifa, Senior Full Stack Engineer. Live at https://huzfolio.indexthree.com.
 
-First, run the development server:
+Next.js 16 (App Router), React 19, Tailwind CSS v4, TypeScript. No animation library: motion is CSS plus one IntersectionObserver.
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Checks:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run lint         # Biome
+npm run typecheck
+npm test             # node --test, no extra dependency
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Where things live
 
-## Learn More
+| What | Where |
+|---|---|
+| All copy: profile, experience, projects, case studies, skills, services | `content/*.ts` (typed in `content/types.ts`) |
+| Home page sections | `app/page.tsx`, `components/` |
+| Case study pages | `app/work/[slug]/page.tsx`, content in `content/projects.ts` |
+| Inquiry flow (client) | `components/contact/InquiryFlow.tsx` |
+| Inquiry API | `app/api/inquiry/route.ts`, `lib/inquiry/` |
+| Security headers and CSP | `next.config.ts` |
+| SEO | `app/layout.tsx` (metadata, JSON-LD), `app/robots.ts`, `app/sitemap.ts`, `app/opengraph-image.png` |
+| Audit and plan | `docs/audit/` |
 
-To learn more about Next.js, take a look at the following resources:
+To add case study images, put them in `public/work/` and add entries to `comparisons` or `gallery` for that study in `content/projects.ts`. Empty arrays render nothing.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The years-of-experience label is computed from `careerStart` in `content/profile.ts`, so it updates by itself.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Inquiries
 
-## Deploy on Vercel
+Submissions go to `POST /api/inquiry`. The route validates the request and delivers it to Telegram and email. It succeeds if either channel delivers. Nothing is stored. Configure it with the variables in `.env.example`; with no channel configured the API returns 503 and the form shows the direct email address instead.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Telegram setup:
+1. Create a bot with @BotFather and copy its token.
+2. Send the bot any message.
+3. Open `https://api.telegram.org/bot<token>/getUpdates` and copy `message.chat.id`.
+4. Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in Vercel (server-only, never `NEXT_PUBLIC_`).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploy
+
+Vercel. Set the environment variables from `.env.example`. Point `huzfolio.netlify.app` at the canonical host with a 301 (`_redirects`: `/* https://huzfolio.indexthree.com/:splat 301!`).
