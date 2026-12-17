@@ -25,7 +25,13 @@ export async function sendTelegram(
     },
   );
   if (!response.ok) {
-    throw new Error(`Telegram responded ${response.status}`);
+    // Telegram's description names the setup problem ("chat not found", "Unauthorized").
+    const detail = (await response.json().catch(() => ({}))) as {
+      description?: string;
+    };
+    throw new Error(
+      `Telegram responded ${response.status}${detail.description ? `: ${detail.description}` : ""}`,
+    );
   }
 }
 
@@ -48,7 +54,8 @@ export async function sendEmail(options: {
     ...(options.replyTo ? { replyTo: options.replyTo } : {}),
   });
   if (error) {
-    throw new Error(`Resend error: ${error.name}`);
+    // Resend's message names the config problem (invalid sender, unverified domain).
+    throw new Error(`Resend error: ${error.name}: ${error.message}`);
   }
 }
 
@@ -69,9 +76,23 @@ export async function verifyTurnstile(
         signal: AbortSignal.timeout(5000),
       },
     );
-    const result = (await response.json()) as { success?: boolean };
+    const result = (await response.json()) as {
+      success?: boolean;
+      "error-codes"?: string[];
+    };
+    if (result.success !== true) {
+      // Codes such as invalid-input-secret or timeout-or-duplicate. No visitor data.
+      console.warn(
+        "[inquiry] turnstile rejected:",
+        result["error-codes"]?.join(", ") || "no code",
+      );
+    }
     return result.success === true;
-  } catch {
+  } catch (error) {
+    console.warn(
+      "[inquiry] turnstile check failed:",
+      error instanceof Error ? error.message : "unknown",
+    );
     return false;
   }
 }

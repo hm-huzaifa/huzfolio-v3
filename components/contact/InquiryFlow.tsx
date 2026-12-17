@@ -213,7 +213,15 @@ function useTurnstile(active: boolean) {
     };
   }, [active]);
 
-  return { ref, token, required: Boolean(TURNSTILE_SITE_KEY) };
+  // A Turnstile token is single-use. After any failed submit the server may already have
+  // spent it, so ask Cloudflare for a fresh one before the visitor retries.
+  const reset = useCallback(() => {
+    setToken("");
+    if (widgetId.current && window.turnstile)
+      window.turnstile.reset(widgetId.current);
+  }, []);
+
+  return { ref, token, reset, required: Boolean(TURNSTILE_SITE_KEY) };
 }
 
 const inputClass =
@@ -407,7 +415,8 @@ export function InquiryFlow() {
     if (turnstile.required && !turnstile.token) {
       setStatus({
         kind: "error",
-        message: "Please complete the spam check above the button.",
+        message:
+          "The spam check is still running. Please try again in a moment.",
       });
       return;
     }
@@ -471,6 +480,7 @@ export function InquiryFlow() {
         return;
       }
       track("inquiry_error", { intent: state.intent, status: response.status });
+      turnstile.reset();
       if (data.field && flow) {
         const target = FIELD_STEP[data.field] ?? flow[flow.length - 1];
         const index = flow.indexOf(target);
@@ -487,6 +497,7 @@ export function InquiryFlow() {
       });
     } catch {
       track("inquiry_error", { intent: state.intent, status: 0 });
+      turnstile.reset();
       setStatus({
         kind: "error",
         message:

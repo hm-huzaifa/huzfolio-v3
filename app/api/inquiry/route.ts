@@ -5,6 +5,7 @@ import {
   sendTelegram,
   verifyTurnstile,
 } from "@/lib/inquiry/delivery.ts";
+import { readEnv } from "@/lib/inquiry/env.ts";
 import {
   formatHtml,
   formatText,
@@ -103,7 +104,7 @@ export async function POST(request: NextRequest) {
     return reply(200, { ok: true });
   }
 
-  const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
+  const turnstileSecret = readEnv("TURNSTILE_SECRET_KEY");
   if (
     turnstileSecret &&
     !(await verifyTurnstile(turnstileSecret, meta.turnstileToken, ip))
@@ -114,11 +115,13 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  const source = process.env.SITE_URL ?? PROFILE.siteUrl;
+  const source = readEnv("SITE_URL") ?? PROFILE.siteUrl;
   const text = formatText(inquiry, source);
   const tasks: Promise<void>[] = [];
 
-  const { TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, RESEND_API_KEY } = process.env;
+  const TELEGRAM_BOT_TOKEN = readEnv("TELEGRAM_BOT_TOKEN");
+  const TELEGRAM_CHAT_ID = readEnv("TELEGRAM_CHAT_ID");
+  const RESEND_API_KEY = readEnv("RESEND_API_KEY");
   if (TELEGRAM_BOT_TOKEN && TELEGRAM_CHAT_ID) {
     tasks.push(sendTelegram(TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, text));
   }
@@ -126,8 +129,8 @@ export async function POST(request: NextRequest) {
     tasks.push(
       sendEmail({
         apiKey: RESEND_API_KEY,
-        from: process.env.FROM_EMAIL ?? "Huzfolio <onboarding@resend.dev>",
-        to: process.env.TO_EMAIL ?? PROFILE.email,
+        from: readEnv("FROM_EMAIL") ?? "Huzfolio <onboarding@resend.dev>",
+        to: readEnv("TO_EMAIL") ?? PROFILE.email,
         subject: subjectFor(inquiry),
         text,
         html: formatHtml(inquiry, source),
