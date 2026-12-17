@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <section className="mx-auto flex min-h-[80vh] max-w-7xl flex-col justify-center px-5 pt-(--header-h) sm:px-6">
-      <p className="font-mono text-sm text-accent-soft">404</p>
+      <p className="font-label text-sm text-accent-soft">404</p>
       <h1 className="mt-4 text-[clamp(2.5rem,8vw,6rem)] leading-[0.95] font-extrabold tracking-[-0.04em] text-text">
         This page doesn&apos;t exist.
       </h1>

@@ -6,7 +6,7 @@ export function Services() {
     <div className="card relative isolate overflow-hidden p-6 sm:p-10 md:p-14">
       <div
         aria-hidden="true"
-        className="glow -top-24 -right-24 h-80 w-80 bg-accent/20"
+        className="glow -top-48 -right-48 h-[34rem] w-[34rem] [--glow:0.16]"
       />
       <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-7" data-reveal="">

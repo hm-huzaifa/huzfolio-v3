@@ -24,7 +24,7 @@ export function Experience() {
         className="mt-10 flex flex-wrap items-baseline gap-x-3 gap-y-1 pl-9 text-muted md:pl-[calc(25%+2.25rem)]"
         data-reveal=""
       >
-        <span className="font-mono text-xs tracking-[0.16em] text-faint uppercase">
+        <span className="font-label font-semibold text-xs tracking-[0.12em] text-faint uppercase">
           Education
         </span>
         {PROFILE.education.degree}, {PROFILE.education.school},{" "}
@@ -48,7 +48,7 @@ function RoleItem({
 
   return (
     <li className="relative grid gap-3 md:grid-cols-4 md:gap-0" data-reveal="">
-      <p className="hidden pt-6 pr-8 text-right font-mono text-sm text-faint md:block">
+      <p className="hidden pt-6 pr-8 text-right font-label text-sm text-faint md:block">
         {role.period}
       </p>
 
@@ -73,7 +73,7 @@ function RoleItem({
             className="flex w-full items-start justify-between gap-4 text-left"
           >
             <span className="min-w-0">
-              <span className="mb-1 block font-mono text-xs text-faint md:hidden">
+              <span className="mb-1 block font-label text-xs text-faint md:hidden">
                 {role.period}
               </span>
               <span className="block text-lg font-bold text-text sm:text-xl">

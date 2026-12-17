@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { PROFILE } from "@/content/profile";
+import { TalkButton } from "./TalkButton";
 
 const LINKS = [
   { id: "work", label: "Work" },
@@ -79,7 +80,7 @@ export function Header() {
           href="/"
           className="text-base font-extrabold tracking-tight text-text"
         >
-          {PROFILE.firstName}
+          {PROFILE.name}
           <span className="text-accent">.</span>
         </Link>
 
@@ -106,10 +107,11 @@ export function Header() {
             rel="noopener noreferrer"
             data-track="resume_download"
             data-track-label="header"
-            className="btn btn-primary btn-sm"
+            className="btn btn-ghost btn-sm hidden sm:inline-flex"
           >
             Résumé
           </a>
+          <TalkButton href={href("contact")} label="header" small />
           <button
             ref={toggleRef}
             type="button"
@@ -141,6 +143,18 @@ export function Header() {
               </a>
             </li>
           ))}
+          <li className="mt-2 border-t border-line pt-2 sm:hidden">
+            <a
+              href={PROFILE.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-track="resume_download"
+              data-track-label="menu"
+              className="flex min-h-12 items-center rounded-2xl px-4 text-lg font-semibold text-text transition-colors hover:bg-accent/10 hover:text-accent-soft"
+            >
+              Résumé
+            </a>
+          </li>
         </ul>
       </nav>
     </header>

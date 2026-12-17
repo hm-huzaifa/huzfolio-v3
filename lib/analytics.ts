@@ -8,6 +8,7 @@ export type AnalyticsEvent =
   | "github_open"
   | "email_click"
   | "whatsapp_click"
+  | "lets_talk_click"
   | "case_study_open"
   | "inquiry_start"
   | "inquiry_step"

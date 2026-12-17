@@ -48,7 +48,7 @@ export function WorkIndex() {
                 className="bg-surface p-5 sm:p-6 sm:odd:last:col-span-2"
               >
                 <p className="font-bold text-text">{project.name}</p>
-                <p className="mt-1 font-mono text-xs text-accent-soft">
+                <p className="mt-1 font-label text-xs text-accent-soft">
                   {project.context} · {project.year}
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-muted">

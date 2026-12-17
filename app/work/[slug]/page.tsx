@@ -66,7 +66,7 @@ export default async function CaseStudyPage({
     <article className="relative isolate overflow-hidden pt-[calc(var(--header-h)+2.5rem)] pb-24 md:pt-[calc(var(--header-h)+4rem)]">
       <div
         aria-hidden="true"
-        className="glow -top-40 right-0 h-[30rem] w-[30rem] bg-accent/20"
+        className="glow -top-[20rem] -right-[12rem] h-[48rem] w-[48rem] [--glow:0.17]"
       />
       <div className="mx-auto max-w-7xl px-5 sm:px-6">
         <Link href="/#work" className="btn btn-ghost btn-sm">
@@ -75,7 +75,7 @@ export default async function CaseStudyPage({
 
         <header className="mt-10 grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <p className="intro-fade font-mono text-xs tracking-[0.14em] text-accent-soft uppercase sm:text-sm">
+            <p className="intro-fade font-label font-semibold text-xs tracking-[0.12em] text-accent-soft uppercase sm:text-sm">
               {study.kicker}
             </p>
             <h1
@@ -126,7 +126,7 @@ export default async function CaseStudyPage({
             <Meta label="Company" value={`${study.company}, ${study.period}`} />
             <Meta label="Role" value={study.role} />
             <div>
-              <dt className="font-mono text-[0.6875rem] tracking-[0.14em] text-faint uppercase">
+              <dt className="font-label font-semibold text-[0.6875rem] tracking-[0.12em] text-faint uppercase">
                 Access
               </dt>
               <dd className="mt-1 text-text">
@@ -248,9 +248,9 @@ export default async function CaseStudyPage({
         >
           <div
             aria-hidden="true"
-            className="glow -right-20 -bottom-24 h-72 w-72 bg-accent/25"
+            className="glow -right-40 -bottom-48 h-[30rem] w-[30rem] [--glow:0.18]"
           />
-          <p className="font-mono text-xs tracking-[0.14em] text-faint uppercase">
+          <p className="font-label font-semibold text-xs tracking-[0.12em] text-faint uppercase">
             Next case study
           </p>
           <Link
@@ -287,7 +287,7 @@ export default async function CaseStudyPage({
 function Meta({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="font-mono text-[0.6875rem] tracking-[0.14em] text-faint uppercase">
+      <dt className="font-label font-semibold text-[0.6875rem] tracking-[0.12em] text-faint uppercase">
         {label}
       </dt>
       <dd className="mt-1 text-text">{value}</dd>

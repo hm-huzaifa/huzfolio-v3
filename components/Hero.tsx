@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { PROFILE, yearsLabel } from "@/content/profile";
+import { TalkButton } from "./TalkButton";
 import { TypewriterName } from "./TypewriterName";
 
 export function Hero() {
@@ -12,18 +13,18 @@ export function Hero() {
     >
       <div
         aria-hidden="true"
-        className="glow -top-40 -right-32 h-[34rem] w-[34rem] bg-accent/25"
+        className="glow -top-[22rem] -right-[18rem] h-[56rem] w-[56rem] [--glow:0.1]"
       />
       <div
         aria-hidden="true"
-        className="glow -bottom-48 -left-40 h-[26rem] w-[26rem] bg-accent/10"
+        className="glow -bottom-[18rem] -left-[16rem] h-[40rem] w-[40rem] [--glow:0.1]"
       />
 
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-6">
         <div className="grid items-end gap-10 lg:grid-cols-12">
           <div className="@container lg:col-span-8">
             <p
-              className="intro-fade mb-5 font-mono text-xs tracking-[0.18em] text-accent-soft uppercase sm:text-sm"
+              className="intro-fade mb-5 font-label text-xs font-semibold tracking-[0.12em] text-accent-soft uppercase sm:text-sm"
               style={{ "--i": 0 } as React.CSSProperties}
             >
               {PROFILE.role}
@@ -51,13 +52,14 @@ export function Hero() {
           className="intro-fade mt-10 flex flex-wrap items-center gap-3"
           style={{ "--i": 3 } as React.CSSProperties}
         >
+          <TalkButton href="#contact" label="hero" />
           <a
             href={PROFILE.resumeUrl}
             target="_blank"
             rel="noopener noreferrer"
             data-track="resume_download"
             data-track-label="hero"
-            className="btn btn-primary"
+            className="btn btn-ghost"
           >
             View résumé
             <ArrowUpRight
@@ -65,9 +67,6 @@ export function Hero() {
               size={17}
               className="arrow-nudge"
             />
-          </a>
-          <a href="#contact" className="btn btn-ghost">
-            Get in touch
           </a>
           <span className="inline-flex min-h-11 items-center gap-2.5 rounded-full px-2 text-sm text-muted">
             <span className="relative flex size-2.5" aria-hidden="true">
@@ -111,7 +110,7 @@ export function Hero() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="mb-1.5 font-mono text-[0.6875rem] tracking-[0.16em] text-faint uppercase">
+      <dt className="mb-1.5 font-label font-semibold text-[0.6875rem] tracking-[0.12em] text-faint uppercase">
         {label}
       </dt>
       <dd className="text-lg font-bold text-accent-soft md:text-xl">{value}</dd>

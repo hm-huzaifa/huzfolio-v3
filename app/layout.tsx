@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Manrope } from "next/font/google";
+import { Manrope, Sora } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { BackgroundAnimation } from "@/components/BackgroundAnimation";
@@ -16,10 +16,11 @@ const manrope = Manrope({
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+// Labels, dates and counters. A geometric face that reads clean at small sizes.
+const sora = Sora({
   subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-jetbrains-mono",
+  weight: ["500", "600"],
+  variable: "--font-sora",
   display: "swap",
 });
 
@@ -92,7 +93,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${manrope.variable} ${jetbrainsMono.variable}`}
+      className={`${manrope.variable} ${sora.variable}`}
       data-scroll-behavior="smooth"
     >
       <body className="min-h-screen bg-ground font-sans text-text">

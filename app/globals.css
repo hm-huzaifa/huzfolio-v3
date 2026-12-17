@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  /* Tailwind v4 reads --font-sans / --font-mono. */
+  /* Tailwind v4 reads --font-* tokens: font-sans for text, font-label for small labels. */
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-label:
+    var(--font-sora), var(--font-manrope), ui-sans-serif, sans-serif;
 
   --color-ground: #050505;
   --color-surface: #0e0d0c;
@@ -85,13 +86,23 @@ input:focus-visible {
 /* Component classes live in the components layer so Tailwind utilities (md:hidden, px-*)
    can still override them. */
 @layer components {
-  /* Warm ambient light. Two soft fields at most, painted once, never animated. */
+  /* Warm ambient light, painted once and never animated. A radial gradient with an eased
+     falloff instead of a blurred disc: it fades to nothing inside its own box, so clipping
+     at a section or viewport edge can never leave a hard rim. Set strength with --glow. */
   .glow {
+    --glow: 0.16;
     position: absolute;
     pointer-events: none;
-    border-radius: 9999px;
-    filter: blur(110px);
     z-index: -1;
+    background: radial-gradient(
+      closest-side,
+      rgb(217 78 30 / var(--glow)) 0%,
+      rgb(217 78 30 / calc(var(--glow) * 0.78)) 18%,
+      rgb(217 78 30 / calc(var(--glow) * 0.5)) 38%,
+      rgb(217 78 30 / calc(var(--glow) * 0.24)) 58%,
+      rgb(217 78 30 / calc(var(--glow) * 0.08)) 78%,
+      rgb(217 78 30 / 0) 100%
+    );
   }
 
   /* Buttons. Every pressable thing answers the press. */
@@ -137,6 +148,23 @@ input:focus-visible {
     min-height: 2.5rem;
     padding: 0 1rem;
     font-size: 0.875rem;
+  }
+
+  /* Text roll for the primary "Let's talk" button: the label leaves upward and its
+     copy arrives from below. Transform only, fine pointers only, off under reduced motion. */
+  .roll-text {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    line-height: 1.35;
+  }
+  .roll-text > span {
+    display: block;
+  }
+  .roll-text > span + span {
+    position: absolute;
+    inset: 0;
+    transform: translateY(100%);
   }
 
   /* Small rounded labels for stacks and tags. */
@@ -301,4 +329,18 @@ input:focus-visible {
   background: var(--color-accent);
   border-color: var(--color-accent);
   color: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) and (
+    prefers-reduced-motion: no-preference
+  ) {
+  .roll-text > span {
+    transition: transform 320ms var(--ease-out-strong);
+  }
+  .roll:hover .roll-text > span:first-child {
+    transform: translateY(-100%);
+  }
+  .roll:hover .roll-text > span + span {
+    transform: translateY(0);
+  }
 }

@@ -53,10 +53,10 @@ export function Contact() {
     >
       <div
         aria-hidden="true"
-        className="glow bottom-0 left-1/3 h-[28rem] w-[40rem] bg-accent/15"
+        className="glow -bottom-[12rem] left-1/4 h-[44rem] w-[60rem] [--glow:0.1]"
       />
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 sm:px-6 lg:grid-cols-12">
-        <div className="lg:col-span-5" data-reveal="">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6">
+        <div data-reveal="">
           <h2
             id="contact-title"
             className="text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.95] font-extrabold tracking-[-0.04em] text-text"
@@ -66,7 +66,9 @@ export function Contact() {
           <p className="mt-5 max-w-[38ch] text-lg leading-relaxed text-muted">
             Hiring for a remote role or planning a project? Pick what fits.
           </p>
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+        </div>
+        <div className="mt-10 grid grid-cols-1 gap-8 [--inquiry-h:43rem] xl:[--inquiry-h:39rem] md:mt-14 lg:grid-cols-12 lg:gap-12">
+          <ul className="grid content-start gap-3 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
             {DIRECT.map((item) => (
               <li key={item.label}>
                 <a
@@ -82,7 +84,7 @@ export function Contact() {
                     <item.icon aria-hidden="true" size={18} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-mono text-[0.6875rem] tracking-[0.14em] text-faint uppercase">
+                    <span className="block font-label font-semibold text-[0.6875rem] tracking-[0.12em] text-faint uppercase">
                       {item.label}
                     </span>
                     <span className="block truncate font-semibold text-text">
@@ -98,20 +100,20 @@ export function Contact() {
               </li>
             ))}
           </ul>
-        </div>
-        <div className="relative min-w-0 lg:col-span-7">
-          {/* Deep-link targets used by the hero and services links. */}
-          <span
-            id="contact-hiring"
-            aria-hidden="true"
-            className="absolute top-0"
-          />
-          <span
-            id="contact-project"
-            aria-hidden="true"
-            className="absolute top-0"
-          />
-          <InquiryFlow />
+          <div className="relative flex min-w-0 flex-col lg:col-span-7">
+            {/* Deep-link targets used by the hero and services links. */}
+            <span
+              id="contact-hiring"
+              aria-hidden="true"
+              className="absolute top-0"
+            />
+            <span
+              id="contact-project"
+              aria-hidden="true"
+              className="absolute top-0"
+            />
+            <InquiryFlow />
+          </div>
         </div>
       </div>
     </section>

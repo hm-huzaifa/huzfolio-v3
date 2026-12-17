@@ -37,7 +37,7 @@ export function FeaturedWork() {
               data-reveal=""
             >
               <p
-                className={`flex items-center gap-3 font-mono text-xs tracking-[0.14em] text-accent-soft uppercase ${flip ? "lg:justify-end" : ""}`}
+                className={`flex items-center gap-3 font-label font-semibold text-xs tracking-[0.12em] text-accent-soft uppercase ${flip ? "lg:justify-end" : ""}`}
               >
                 <span className="text-accent">
                   {String(index + 1).padStart(2, "0")}

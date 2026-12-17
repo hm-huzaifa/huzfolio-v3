@@ -11,7 +11,7 @@ export function Pipeline({ steps }: { steps: PipelineStep[] }) {
           data-reveal=""
           style={{ "--i": index } as React.CSSProperties}
         >
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent font-mono text-xs font-bold text-white">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent font-label text-xs font-bold text-white">
             {index + 1}
           </span>
           <div>

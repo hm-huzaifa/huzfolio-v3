@@ -182,6 +182,8 @@ function useTurnstile(active: boolean) {
       widgetId.current = window.turnstile.render(el, {
         sitekey: TURNSTILE_SITE_KEY,
         theme: "dark",
+        // Shows only when Cloudflare needs the visitor to act, so it rarely takes space.
+        appearance: "interaction-only",
         callback: (value: string) => setToken(value),
         "expired-callback": () => setToken(""),
         "error-callback": () => setToken(""),
@@ -254,6 +256,15 @@ function Field({
     </div>
   );
 }
+
+/**
+ * Every state of the flow renders in the same shell. On large screens it fills the
+ * contact column and keeps one height (tall enough for the longest step), and the
+ * Back / Continue row is pinned to its bottom, so moving between questions never
+ * resizes the card or moves the controls.
+ */
+const CARD =
+  "card flex flex-1 flex-col p-6 md:p-10 lg:min-h-[var(--inquiry-h)]";
 
 export function InquiryFlow() {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
@@ -518,7 +529,7 @@ export function InquiryFlow() {
             : "on LinkedIn"
         : "by email";
     return (
-      <div className="step-enter card p-6 md:p-10">
+      <div className={`step-enter ${CARD}`}>
         <h3
           ref={headingRef}
           tabIndex={-1}
@@ -544,25 +555,29 @@ export function InquiryFlow() {
   // Intent picker
   if (!state.intent || !flow || !stepId) {
     return (
-      <div className="card p-6 md:p-10">
+      <div className={CARD}>
+        <p className="flex h-6 items-center text-sm text-muted">Start here</p>
         <h3
           ref={headingRef}
           tabIndex={-1}
           id={`${uid}-intent`}
-          className="text-2xl font-bold tracking-[-0.02em] text-text focus:outline-none"
+          className="mt-6 text-2xl font-bold tracking-[-0.02em] text-text focus:outline-none md:text-3xl"
         >
           What brings you here?
         </h3>
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+        <ul className="mt-6 grid flex-1 gap-3 sm:grid-cols-2 lg:auto-rows-fr">
           {(Object.keys(INTENTS) as IntentKey[]).map((intent) => (
             <li key={intent}>
               <button
                 type="button"
                 onClick={() => chooseIntent(intent)}
-                className="flex min-h-16 w-full items-center justify-between gap-4 rounded-2xl border border-line bg-ground/70 px-5 py-4 text-left font-semibold text-text transition-[border-color,background-color,transform] duration-200 hover:border-accent/70 hover:bg-accent/5 active:scale-[0.98]"
+                className="flex h-full min-h-16 w-full items-center justify-between gap-4 rounded-2xl border border-line bg-ground/70 px-5 py-4 text-left font-semibold text-text transition-[border-color,background-color,transform] duration-200 hover:border-accent/70 hover:bg-accent/5 active:scale-[0.98] lg:flex-col lg:items-start lg:p-6 lg:text-lg"
               >
                 {INTENTS[intent]}
-                <span aria-hidden="true" className="arrow-nudge text-faint">
+                <span
+                  aria-hidden="true"
+                  className="arrow-nudge text-faint lg:self-end lg:text-xl"
+                >
                   →
                 </span>
               </button>
@@ -593,11 +608,11 @@ export function InquiryFlow() {
     }[stepId];
 
   return (
-    <form noValidate onSubmit={onFormSubmit} className="card p-6 md:p-10">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted">{INTENTS[state.intent]}</p>
+    <form noValidate onSubmit={onFormSubmit} className={CARD}>
+      <div className="flex h-6 items-center justify-between gap-3">
+        <p className="truncate text-sm text-muted">{INTENTS[state.intent]}</p>
         {total > 1 && (
-          <p className="flex items-center gap-3 font-mono text-xs text-faint">
+          <p className="flex shrink-0 items-center gap-3 font-label text-xs text-faint">
             <span>
               Step {state.step + 1} of {total}
             </span>
@@ -611,7 +626,10 @@ export function InquiryFlow() {
         )}
       </div>
 
-      <div key={`${state.intent}-${stepId}`} className="step-enter">
+      <div
+        key={`${state.intent}-${stepId}`}
+        className="step-enter flex flex-1 flex-col"
+      >
         <h3
           ref={headingRef}
           tabIndex={-1}
@@ -624,7 +642,7 @@ export function InquiryFlow() {
         {choice && (
           <fieldset
             aria-labelledby={headingId}
-            className="mt-6 grid gap-3 sm:grid-cols-2"
+            className="mt-6 grid gap-3 sm:grid-cols-2 lg:flex-1 lg:auto-rows-fr"
           >
             {Object.entries(choice.options).map(([value, label]) => {
               const checked = state.answers[choice.field] === value;
@@ -719,7 +737,6 @@ export function InquiryFlow() {
               id={`${uid}-role`}
               label="Link to the role"
               optional
-              hint="Job post or description"
               error={err("roleLink")}
             >
               <input
@@ -731,9 +748,9 @@ export function InquiryFlow() {
                 value={state.answers.roleLink ?? ""}
                 onChange={(e) => answer("roleLink", e.target.value)}
                 aria-invalid={Boolean(err("roleLink"))}
-                aria-describedby={describedBy(`${uid}-role`, "roleLink", true)}
+                aria-describedby={describedBy(`${uid}-role`, "roleLink")}
                 className={inputClass}
-                placeholder="https://"
+                placeholder="Job post or description URL"
               />
             </Field>
             <div className="sm:col-span-2">
@@ -746,7 +763,7 @@ export function InquiryFlow() {
                 <textarea
                   id={`${uid}-message`}
                   name="message"
-                  rows={4}
+                  rows={3}
                   maxLength={LIMITS.message}
                   value={state.answers.message ?? ""}
                   onChange={(e) => answer("message", e.target.value)}
@@ -960,7 +977,7 @@ export function InquiryFlow() {
                 <textarea
                   id={`${uid}-message`}
                   name="message"
-                  rows={5}
+                  rows={4}
                   maxLength={LIMITS.message}
                   value={state.answers.message ?? ""}
                   onChange={(e) => answer("message", e.target.value)}
@@ -992,7 +1009,7 @@ export function InquiryFlow() {
       </div>
 
       {isLast && turnstile.required && (
-        <div ref={turnstile.ref} className="mt-6 min-h-[65px]" />
+        <div ref={turnstile.ref} className="mt-4" />
       )}
 
       {status.kind === "error" && (
@@ -1011,17 +1028,17 @@ export function InquiryFlow() {
         </div>
       )}
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+      <div className="mt-auto flex items-end justify-between gap-4 pt-8">
         <button
           type="button"
           onClick={goBack}
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted transition-colors duration-150 hover:text-text"
+          className="inline-flex min-h-12 items-center gap-2 text-sm font-semibold text-muted transition-colors duration-150 hover:text-text"
         >
           <span aria-hidden="true">←</span> Back
         </button>
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
           {isLast && (
-            <p className="max-w-[34ch] text-xs text-faint">
+            <p className="max-w-[34ch] text-right text-xs text-faint">
               Sent privately to me. Not stored on this site.
             </p>
           )}
